@@ -163,7 +163,7 @@ ${METRIKA}
 <header class="top"><div class="wrap">
 <a class="brand" href="/">${esc(site.name)}<span class="tagline">${esc(site.tagline)}</span></a>
 <nav aria-label="Основное меню">${NAV.map(([n, u]) => `<a href="${u}">${esc(n)}</a>`).join('')}</nav>
-<p class="hcall" style="margin:0">Нашли ошибку? <a href="mailto:${esc(site.owner.email)}">Напишите</a></p>
+<p class="hcall" style="margin:0">Нашли ошибку? Напишите: <a href="mailto:${esc(site.owner.email)}">${esc(site.owner.email)}</a></p>
 </div></header>
 ${p.ticker ? tickerHtml() : ''}
 <main id="main"><div class="wrap">

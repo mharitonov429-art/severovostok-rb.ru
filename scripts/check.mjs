@@ -31,6 +31,8 @@ for (const f of htmls) {
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     try { JSON.parse(m[1]); } catch (e) { errors.push(`${rel}: JSON-LD не разбирается`); }
   }
+  const og = html.match(/<meta property="og:image" content="https:\/\/severovostok-rb\.ru([^"]+)"/);
+  if (!og) errors.push(`${rel}: нет og:image`); else if (!exists(og[1])) errors.push(`${rel}: нет файла картинки ${og[1]}`);
   for (const m of html.matchAll(/href="(\/[^"]*)"/g)) if (!exists(m[1])) errors.push(`${rel}: битая ссылка ${m[1]}`);
   if (/\[ЗАПОЛНИТЬ\]/.test(html) && !/noindex/.test(html)) errors.push(`${rel}: заглушка [ЗАПОЛНИТЬ] на индексируемой странице`);
   // внешние партнёрские ссылки только на страницах направлений и в списке партнёров
