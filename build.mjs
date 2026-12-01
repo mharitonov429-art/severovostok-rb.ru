@@ -125,6 +125,7 @@ function crumbsHtml(p) {
 }
 function render(p) {
   const url = site.domain + p.url;
+  const OG_IMAGE = `${site.domain}/img/og-main.jpg`;
   const robots = p.noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large';
   const trust = p.notrust ? '' : `<footer class="trust"><p>Автор: <a href="/avtor/">${esc(site.owner.name)}</a>, ${esc(site.owner.role.toLowerCase())}. Опубликовано: <time datetime="${p.published}">${fmtDate(p.published)}</time>. Обновлено: <time datetime="${p.updated}">${fmtDate(p.updated)}</time>.</p><p>Справочная информация неофициального сайта. Не заменяет консультацию врача или юриста. Нашли ошибку: <a href="mailto:${esc(site.owner.email)}">${esc(site.owner.email)}</a>.</p></footer>`;
   const fresh = p.url === '/' && rotationHtml.length ? `<section class="fresh" aria-label="Материалы сайта"><h2>Материалы сайта</h2><div class="fresh-grid">${rotationHtml.join('')}</div></section>` : '';
@@ -143,6 +144,15 @@ function render(p) {
 <meta property="og:description" content="${esc(p.description)}">
 <meta property="og:url" content="${url}">
 <meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:secure_url" content="${OG_IMAGE}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(site.name)}: справочник организаций северо-востока Башкортостана">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${OG_IMAGE}">
+<link rel="image_src" href="${OG_IMAGE}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>${CSS}</style>
 <script type="application/ld+json">${graph(p)}</script>
