@@ -1,6 +1,7 @@
 // Все страницы сайта собираются из данных: data/organizations.json (из Health.txt), data/partners.json и Markdown-статей.
 // Факты берутся только из данных владельца. Чего нет в данных, того нет и на странице.
 import { esc, fmtDate, tel, md } from '../lib/util.mjs';
+import buildServices from './services.mjs';
 
 const TYPE_LABEL = {
   bolnica: ['Больницы', 'Центральная районная больница'],
@@ -309,10 +310,14 @@ ${ul(partners.others.map((p) => `<span class="nolink">${esc(p.domain)}</span>: $
     answer: esc(`Мы — компас северо-востока Башкортостана: в одном месте организации Дуванского, Салаватского, Мечетлинского, Белокатайского и Кигинского районов с адресами, телефонами и режимом работы. Сейчас собраны ${orgs.length} ${word(orgs.length, 'медицинская организация', 'медицинские организации', 'медицинских организаций')}; разделы добавляются.`),
     body: `<h2>Выберите район</h2><div class="cards">${dist.map((d) => `<a class="card" href="/rayony/${d.slug}/"><strong>${esc(d.short)} район</strong><span>Центр: ${esc(d.center)}. Организаций: ${orgsOf(d.slug).length}</span></a>`).join('')}</div>
 <h2>Направления</h2><div class="cards"><a class="card" href="/medicina/"><strong>Медицина</strong><span>${orgs.length} организаций: больницы, поликлиники, ФАПы, стоматологии, лаборатории</span></a></div>
+<h2>Услуги по заказу</h2><div class="cards"><a class="card" href="/uslugi/ded-moroz/"><strong>Дед Мороз</strong><span>Заказ поздравления на Новый год</span></a><a class="card" href="/uslugi/santehnik/"><strong>Сантехник</strong><span>Протечки, засоры, смесители, трубы</span></a><a class="card" href="/uslugi/elektrik/"><strong>Электрик</strong><span>Розетки, проводка, щитки</span></a><a class="card" href="/uslugi/sidelka/"><strong>Сиделка</strong><span>Уход за пожилым человеком</span></a></div><p class="small">Единый телефон заказа: ${a(`tel:${tel(owner.phone)}`, esc(owner.phone), ' data-goal="call_home"')}. ${a('/uslugi/', 'Все услуги по заказу')}.</p>
 <h2>Услуги партнёров</h2><div class="cards">${cardsHtml}</div><p class="small">Проекты автора сайта. ${a('/partnery/', 'Все партнёры')}.</p>
 <h2>Быстрые списки</h2>${ul([a('/medicina/crb/', 'Телефоны центральных районных больниц'), a('/medicina/stomatologiya/', 'Стоматологии северо-востока'), a('/medicina/laboratorii/', 'Где сдать анализы')])}`,
     crumbs: [], crumb: 'Главная', published: site.published, updated: data.updated, keywords: ['справочник', 'северо-восток Башкортостана', 'телефоны', 'режим работы'],
   });
+
+  // ---------- услуги по заказу ----------
+  pages.push(...buildServices({ site, data }));
 
   // ---------- статьи и новости из Markdown (если есть) ----------
   for (const x of articles) pages.push({ url: `/stati/${x.slug}/`, kind: 'article', section: 'Статьи', title: x.title, description: x.description, h1: x.title, answer: esc(x.answer || x.description), body: md(x.body), crumbs: [['Статьи', '/stati/']], crumb: x.title, published: x.date, updated: x.updated || x.date, keywords: (x.keywords || '').split(',').map((s) => s.trim()).filter(Boolean) });

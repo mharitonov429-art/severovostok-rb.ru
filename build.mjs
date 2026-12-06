@@ -13,7 +13,7 @@ const DIST = path.join(ROOT, 'dist');
 const readJson = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 const ROTATE = process.argv.includes('--rotate');
 const PER_SECTION = 10;
-const SECTIONS = ['Организации и клиники', 'Списки и сравнения', 'Районы', 'Услуги партнёров', 'Статьи', 'Новости'];
+const SECTIONS = ['Организации и клиники', 'Списки и сравнения', 'Районы', 'Услуги по заказу', 'Услуги партнёров', 'Статьи', 'Новости'];
 
 const site = readJson('data/site.json');
 const data = readJson('data/organizations.json');
@@ -113,7 +113,7 @@ function graph(p) {
 }
 
 // ---------- шаблон страницы ----------
-const NAV = [['Районы', '/rayony/'], ['Медицина', '/medicina/'], ['Партнёры', '/partnery/'], ['О проекте', '/o-proekte/'], ['Контакты', '/kontakty/']];
+const NAV = [['Районы', '/rayony/'], ['Медицина', '/medicina/'], ['Услуги', '/uslugi/'], ['Партнёры', '/partnery/'], ['О проекте', '/o-proekte/'], ['Контакты', '/kontakty/']];
 const tickerHtml = () => {
   const items = partners.main.map((p) => `<a href="${p.page}" data-goal="ticker_${p.id}">${esc(p.ticker)}</a>`).join('<span aria-hidden="true"> · </span>');
   return `<div class="ticker" id="ticker" role="region" aria-label="Услуги партнёров"><div class="wrap"><span class="tk-label">Партнёры</span><div class="tk-view"><div class="tk-track">${items}<span aria-hidden="true"> · </span>${items.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ')}</div></div><button type="button" id="tk-pause" aria-pressed="false">Пауза</button></div></div>`;
@@ -163,7 +163,7 @@ ${METRIKA}
 <header class="top"><div class="wrap">
 <a class="brand" href="/">${esc(site.name)}<span class="tagline">${esc(site.tagline)}</span></a>
 <nav aria-label="Основное меню">${NAV.map(([n, u]) => `<a href="${u}">${esc(n)}</a>`).join('')}</nav>
-<p class="hcall" style="margin:0">Нашли ошибку? Напишите: <a href="mailto:${esc(site.owner.email)}">${esc(site.owner.email)}</a></p>
+<p class="hcall" style="margin:0">Нашли ошибку? <a href="mailto:${esc(site.owner.email)}">Напишите</a></p>
 </div></header>
 ${p.ticker ? tickerHtml() : ''}
 <main id="main"><div class="wrap">
@@ -205,7 +205,7 @@ write('404.html', render({
 }));
 
 const GROUPS = [
-  ['sitemap-pages.xml', ['home', 'page', 'hub', 'list', 'district', 'partner', 'legal']],
+  ['sitemap-pages.xml', ['home', 'page', 'hub', 'list', 'district', 'partner', 'legal', 'service']],
   ['sitemap-organizacii.xml', ['org']],
   ['sitemap-articles.xml', ['article']],
   ['sitemap-news.xml', ['news']],
@@ -229,7 +229,7 @@ function copyDir(src, dst) {
 copyDir(path.join(ROOT, 'static'), DIST);
 
 // ---------- файлы для ИИ-поиска ----------
-const TYPE = { org: 'organization', district: 'district', list: 'list', hub: 'hub', partner: 'partner', legal: 'legal', article: 'article', news: 'news', page: 'info', home: 'home' };
+const TYPE = { org: 'organization', district: 'district', list: 'list', hub: 'hub', partner: 'partner', service: 'service', legal: 'legal', article: 'article', news: 'news', page: 'info', home: 'home' };
 const slugOf = (u) => u.replace(/^\/|\/$/g, '').split('/').pop() || 'home';
 const catOf = (p) => p.section || 'О проекте и документы';
 const CATS = [...SECTIONS, 'О проекте и документы'];
@@ -237,6 +237,7 @@ const CAT_DESC = {
   'Организации и клиники': 'Карточки медицинских организаций пяти районов: адрес, телефон, график',
   'Списки и сравнения': 'Медицина по районам, ЦРБ, стоматологии, лаборатории',
   'Районы': 'Дуванский, Салаватский, Мечетлинский, Белокатайский и Кигинский районы',
+  'Услуги по заказу': 'Дед Мороз, сантехник, электрик, сиделка: заказ по единому телефону',
   'Услуги партнёров': 'Проекты автора: ветеринария, юридические услуги, пансионаты, интеллект-клуб',
   'Статьи': 'Статьи справочника', 'Новости': 'Новости справочника',
   'О проекте и документы': 'О проекте, контакты, автор, политика, согласие, условия использования',
