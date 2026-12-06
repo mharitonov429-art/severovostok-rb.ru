@@ -59,6 +59,15 @@ const SERVICES = [
   },
 ];
 
+const TICKER = {
+  'ded-moroz': 'Дед Мороз на Новый год: заказ по телефону',
+  santehnik: 'Сантехник: заявка по единому телефону',
+  elektrik: 'Электрик: розетки, проводка, щитки',
+  sidelka: 'Сиделка: уход за пожилым человеком',
+};
+// Для бегущей строки (используется в build.mjs)
+export const tickerItems = SERVICES.map((s) => ({ slug: s.slug, href: `/uslugi/${s.slug}/`, text: TICKER[s.slug] }));
+
 export default function buildServices({ site, data }) {
   const owner = site.owner;
   const dist = Object.values(data.districts);

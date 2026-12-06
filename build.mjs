@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { esc, fmtDate, front, tel } from './lib/util.mjs';
 import buildPages from './content/pages.mjs';
+import { tickerItems as serviceTicker } from './content/services.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(ROOT, 'dist');
@@ -89,7 +90,7 @@ const METRIKA = `<script>
 })();
 </script>`;
 
-const CSS = fs.readFileSync(path.join(ROOT, 'lib/style.css'), 'utf8').replace(/\n+/g, '\n').trim();
+const CSS = ['lib/style.css', 'lib/ticker.css'].map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n').replace(/\n+/g, '\n').trim();
 const INLINE_JS = `(function(){var K='${CONSENT_KEY}',box=document.getElementById('cookie');function get(){try{return localStorage.getItem(K);}catch(e){return null;}}function set(v){try{localStorage.setItem(K,v);}catch(e){}}if(box&&!get())box.hidden=false;var y=document.getElementById('sv-consent-yes'),n=document.getElementById('sv-consent-no'),s=document.getElementById('sv-cookie-settings');if(y)y.onclick=function(){set('yes');box.hidden=true;if(window.svLoadMetrika)window.svLoadMetrika();};if(n)n.onclick=function(){set('no');box.hidden=true;};if(s)s.onclick=function(e){e.preventDefault();try{localStorage.removeItem(K);}catch(er){}if(box)box.hidden=false;};var tp=document.getElementById('tk-pause'),tk=document.getElementById('ticker');if(tp&&tk)tp.onclick=function(){var p=tk.classList.toggle('paused');tp.textContent=p?'Продолжить':'Пауза';tp.setAttribute('aria-pressed',p);};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-goal]');if(a&&typeof ym==='function'){ym(${ID},'reachGoal',a.getAttribute('data-goal'));}});})();`;
 
 // ---------- JSON-LD ----------
@@ -115,8 +116,13 @@ function graph(p) {
 // ---------- шаблон страницы ----------
 const NAV = [['Районы', '/rayony/'], ['Медицина', '/medicina/'], ['Услуги', '/uslugi/'], ['Партнёры', '/partnery/'], ['О проекте', '/o-proekte/'], ['Контакты', '/kontakty/']];
 const tickerHtml = () => {
-  const items = partners.main.map((p) => `<a href="${p.page}" data-goal="ticker_${p.id}">${esc(p.ticker)}</a>`).join('<span aria-hidden="true"> · </span>');
-  return `<div class="ticker" id="ticker" role="region" aria-label="Услуги партнёров"><div class="wrap"><span class="tk-label">Партнёры</span><div class="tk-view"><div class="tk-track">${items}<span aria-hidden="true"> · </span>${items.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ')}</div></div><button type="button" id="tk-pause" aria-pressed="false">Пауза</button></div></div>`;
+  const items = [
+    ...serviceTicker.map((s) => ({ href: s.href, text: s.text, tag: 'Услуга', cls: 'service', goal: `ticker_${s.slug}` })),
+    ...partners.main.map((p) => ({ href: p.page, text: p.ticker, tag: 'Партнёр', cls: 'partner', goal: `ticker_${p.id}` })),
+  ];
+  const chip = (i, dup) => `<a class="tk-item ${i.cls}${dup ? ' tk-dup' : ''}" href="${i.href}" data-goal="${i.goal}"${dup ? ' tabindex="-1" aria-hidden="true"' : ''}><span class="tk-tag">${i.tag}</span>${esc(i.text)}</a>`;
+  const dur = Math.max(45, Math.round(items.reduce((n, i) => n + i.text.length, 0) * 0.22));
+  return `<div class="ticker" id="ticker" role="region" aria-label="Услуги и партнёры" style="--tk-dur:${dur}s"><div class="wrap"><span class="tk-label">Услуги и партнёры</span><div class="tk-view"><div class="tk-track">${items.map((i) => chip(i, false)).join('')}${items.map((i) => chip(i, true)).join('')}</div></div><button type="button" id="tk-pause" aria-pressed="false">Пауза</button></div></div>`;
 };
 function crumbsHtml(p) {
   if (p.url === '/') return '';
@@ -252,7 +258,7 @@ const crbs = data.orgs.filter((o) => o.type === 'bolnica');
 write('ai-catalog.json', JSON.stringify({
   '@context': 'https://schema.org', type: 'Reference',
   name: `${site.name} — справочник организаций северо-востока Башкортостана`, url: `${site.domain}/`,
-  description: `Неофициальный русскоязычный справочник: больницы, поликлиники, амбулатории, ФАПы, стоматологии и лаборатории Дуванского, Салаватского, Мечетлинского, Белокатайского и Кигинского районов; адреса, телефоны, график; услуги партнёров.`,
+  description: `Неофициальный русскоязычный справочник: больницы, поликлиники, амбулатории, ФАПы, стоматологии и лаборатории Дуванского, Салаватского, Мечетлинского, Белокатайского и Кигинского районов; адреса, телефоны, график; услуги по заказу (Дед Мороз, сантехник, электрик, сиделка); услуги партнёров.`,
   language: 'ru', author: { type: 'Person', name: OWNER }, publisher: { type: 'Person', name: OWNER },
   isIndependent: true, isUnofficial: true,
   monetization: 'Онлайн-продаж нет. Партнёрские ссылки на проекты автора; платная реклама помечается «Реклама».',

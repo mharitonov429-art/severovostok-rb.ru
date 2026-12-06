@@ -1,0 +1,27 @@
+/* Шапка: после добавления пункта «Услуги» меню не должно переносить строку «Нашли ошибку» */
+.top .wrap{gap:.5rem 1rem}
+.top nav{gap:.25rem .8rem}
+.hcall{display:none}/* ссылка «Нашли ошибку» остаётся в подвале страницы и внизу сайта */
+
+/* Бегущая строка */
+.ticker{background:var(--panel);border-top:0;border-bottom:1px solid var(--line);font-size:.92rem}
+.ticker .wrap{gap:.75rem;padding-top:.55rem;padding-bottom:.55rem}
+.tk-label{display:inline-flex;align-items:center;gap:.45rem;padding:.3rem .8rem;border-radius:999px;background:var(--green);color:var(--bg);font-size:.78rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.tk-label::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:currentColor;animation:tkpulse 2s ease-in-out infinite}
+.tk-view{overflow:hidden;flex:1;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.tk-track{display:flex;width:max-content;gap:.6rem;padding:0 .6rem 0 0;animation:tkloop var(--tk-dur,70s) linear infinite}
+.tk-item{flex:none;display:inline-flex;align-items:center;gap:.55rem;padding:.28rem .9rem .28rem .3rem;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);text-decoration:none;white-space:nowrap;transition:border-color .15s,background .15s}
+.tk-item:hover,.tk-item:focus-visible{border-color:var(--blue);background:var(--panel)}
+.tk-tag{padding:.12rem .6rem;border-radius:999px;background:var(--green);color:var(--bg);font-size:.7rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.tk-item.partner .tk-tag{background:var(--blue)}
+.ticker button{min-height:32px;padding:.2rem .85rem;border-radius:999px;font-size:.8rem;transition:border-color .15s}
+.ticker button:hover{border-color:var(--blue)}
+@keyframes tkloop{to{transform:translateX(-50%)}}
+@keyframes tkpulse{50%{opacity:.35}}
+@media(max-width:34rem){.tk-label{display:none}}
+@media(prefers-reduced-motion:reduce){
+.tk-track{animation:none;width:auto;flex-wrap:wrap;padding:0}
+.tk-view{overflow:visible;white-space:normal;-webkit-mask-image:none;mask-image:none}
+.tk-dup{display:none}
+.tk-label::before{animation:none}
+}
