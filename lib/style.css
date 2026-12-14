@@ -81,3 +81,6 @@ a.card:hover{border-top-color:var(--blue)}
 .ticker button{min-height:32px;padding:.1rem .6rem;font:inherit;font-size:.85rem;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:var(--r);cursor:pointer}
 @keyframes tk{to{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){.tk-track{animation:none;padding-left:0}.tk-view{white-space:normal}.ticker button{display:none}}
+.shot{margin:1rem 0;max-width:26rem}
+.shot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r)}
+.shot figcaption{font-size:.9rem;color:var(--mute);margin-top:.5rem}

@@ -1,7 +1,6 @@
 // Все страницы сайта собираются из данных: data/organizations.json (из Health.txt), data/partners.json и Markdown-статей.
 // Факты берутся только из данных владельца. Чего нет в данных, того нет и на странице.
 import { esc, fmtDate, tel, md } from '../lib/util.mjs';
-import buildServices from './services.mjs';
 
 const TYPE_LABEL = {
   bolnica: ['Больницы', 'Центральная районная больница'],
@@ -31,7 +30,7 @@ const phoneHtml = (s, goal = 'call_org') => {
 const cityOf = (d) => d.center;
 const word = (n, one, few, many) => { const m = n % 100, k = n % 10; return m > 10 && m < 20 ? many : k === 1 ? one : k > 1 && k < 5 ? few : many; };
 
-export default function buildPages({ site, data, partners, articles, news }) {
+export default function buildPages({ site, data, partners, articles, news, photos = {} }) {
   const D = data.districts;
   const orgs = data.orgs;
   const dist = Object.values(D);
@@ -61,12 +60,20 @@ export default function buildPages({ site, data, partners, articles, news }) {
       o.site && ['Сайт', ext(o.site, esc(o.site.replace(/^https?:\/\//, '').replace(/\/$/, '')))],
       o.schedule && ['График', esc(o.schedule)],
     ].filter(Boolean);
+    const key = `${o.district}/${o.slug}`;
+    const shots = Object.values(photos).filter((p) => (p.pages || []).includes(key));
+    const shotHtml = shots.map((p) => `<h2 id="grafik-priema">Режим работы и график приёма врачей</h2>
+<figure class="shot"><a href="${p.file}?v=${p.date}" target="_blank" rel="noopener"><img src="${p.file}?v=${p.date}" width="${p.width}" height="${p.height}" loading="lazy" alt="${esc(p.alt)}"></a>
+<figcaption>Фото стенда «График работы специалистов» в ${esc(p.place)}. <strong>Дата фото: ${fmtDate(p.date)}.</strong> Нажмите на фото, чтобы открыть целиком. График приёма меняется: уточняйте у регистратуры${(p.phone || o.phone) ? ` по телефону ${phoneHtml(p.phone || o.phone)}` : ''}.</figcaption></figure>
+${p.specialtiesOn === key ? `<h3>Какие специалисты указаны на стенде</h3><p>По состоянию на ${fmtDate(p.date)}:</p>${ul(p.specialties.map((x) => esc(x)))}<p class="small">Список составлен по фото стенда; дни и часы приёма конкретных врачей смотрите на самом стенде или уточняйте в регистратуре.</p>` : ''}`).join('\n');
+    const photoDate = shots.map((p) => p.date).sort().pop();
     const same = orgs.filter((x) => x.district === o.district && x.type === o.type && x !== o).slice(0, 6);
     const care = CARE_TYPES.includes(o.type)
       ? `<aside class="callcard"><h2>Справка для семьи</h2><p>Если нужен постоянный уход за пожилым родственником, посмотрите ${a('/pansionaty/', 'справочник по выбору пансионата')}.</p><p class="small">Проект автора сайта, подробности на странице «Партнёры».</p></aside>`
       : '';
     const body = `<dl class="passport">${dl.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
 ${o.note ? `<h2>Что известно об организации</h2><p>${esc(o.note)}.</p>` : ''}
+${shotHtml}
 <p class="status warn">Телефоны и график могут измениться, в праздники режим отличается: уточняйте по телефону. Сайт неофициальный и не даёт медицинских советов. В экстренных случаях звоните 112.</p>
 ${care}
 ${same.length ? `<h2>Другие организации этого типа в районе</h2>${ul(same.map((x) => a(orgUrl(x), esc(x.short))))}` : ''}
@@ -75,7 +82,7 @@ ${same.length ? `<h2>Другие организации этого типа в 
     pages.push({
       url: orgUrl(o), kind: 'org', section: 'Организации и клиники', title, description: descr, h1, answer, body,
       crumbs: [['Медицина', '/medicina/'], [`${d.short} район`, `/medicina/${o.district}/`]], crumb: o.short,
-      published: site.published, updated: o.updated || data.updated, jsonld: [org],
+      published: site.published, updated: [o.updated || data.updated, photoDate].filter(Boolean).sort().pop(), jsonld: [org],
       keywords: [o.short, d.center, `${d.short} район`, 'телефон', 'адрес', 'график', TYPE_LABEL[o.type][0]],
       llm: [o.address, o.phone, o.schedule].filter(Boolean).join('; '),
     });
@@ -229,8 +236,7 @@ ${ul(partners.others.map((p) => `<span class="nolink">${esc(p.domain)}</span>: $
     h1: 'О проекте «Северо-Восток РБ»',
     answer: 'Мы — компас северо-востока Башкортостана: собираем в одном месте организации, телефоны и режим работы пяти районов. Справочник неофициальный и не принадлежит организациям из списка.',
     body: `<h2>Какие районы</h2><p>Дуванский, Салаватский, Мечетлинский, Белокатайский и Кигинский.</p>
-<h2>Что уже есть</h2><p>Услуги по заказу: Дед Мороз, сантехник, электрик, сиделка. Заявки принимаются по единому телефону, исполнители добавляются по мере наполнения справочника.</p>
-<p>Медицинские организации: ${orgs.length} ${word(orgs.length, 'запись', 'записи', 'записей')}. Данные собраны вручную из открытых источников: сайты центральных районных больниц, портал doctor.bashkortostan.ru, справочники 2ГИС, Яндекс Карты, Zoon. Актуальность: ${fmtDate(data.updated)}.</p>
+<h2>Что уже есть</h2><p>Медицинские организации: ${orgs.length} ${word(orgs.length, 'запись', 'записи', 'записей')}. Данные собраны вручную из открытых источников: сайты центральных районных больниц, портал doctor.bashkortostan.ru, справочники 2ГИС, Яндекс Карты, Zoon. Актуальность: ${fmtDate(data.updated)}.</p>
 <h2>Как мы работаем</h2>${ul(['ничего не выдумываем: если данных нет, пишем «не указан»', 'не даём медицинских советов', 'партнёрские ссылки помечаем и собираем на странице ' + a('/partnery/', 'Партнёры')])}
 <h2>Нашли ошибку</h2><p>Напишите на ${a(`mailto:${esc(owner.email)}`, esc(owner.email))} и укажите адрес страницы. Исправим после проверки.</p>`,
     crumbs: [], crumb: 'О проекте', published: site.published, updated: site.verified, keywords: ['о проекте', 'неофициальный справочник'],
@@ -306,19 +312,15 @@ ${ul(partners.others.map((p) => `<span class="nolink">${esc(p.domain)}</span>: $
   const cardsHtml = partners.main.map((p) => `<a class="card" href="${p.page}"><strong>${esc(p.direction)}</strong><span>${esc(p.blurb)}</span></a>`).join('');
   pages.push({
     url: '/', kind: 'home', ticker: true,
-    title: 'Северо-Восток РБ: справочник организаций и услуг', description: clip(`Справочник пяти районов северо-востока Башкортостана: ${orgs.length} медицинских организаций, услуги по заказу (Дед Мороз, сантехник, электрик, сиделка), партнёры.`, 160),
-    h1: 'Северо-Восток Башкортостана: справочник организаций и услуг',
-    answer: esc(`Мы — компас северо-востока Башкортостана: в одном месте организации и услуги Дуванского, Салаватского, Мечетлинского, Белокатайского и Кигинского районов: адреса, телефоны, режим работы. Сейчас собраны ${orgs.length} ${word(orgs.length, 'медицинская организация', 'медицинские организации', 'медицинских организаций')} и раздел услуг по заказу: Дед Мороз, сантехник, электрик, сиделка. Разделы добавляются.`),
+    title: 'Северо-Восток РБ: справочник медицинских организаций', description: clip(`Справочник организаций медицинского направления пяти районов северо-востока Башкортостана: больницы, клиники, стоматологии, лаборатории, телефоны, график. ${orgs.length} организаций.`, 160),
+    h1: 'Северо-Восток Башкортостана: справочник организаций медицинского направления',
+    answer: esc(`Мы — компас северо-востока Башкортостана: в одном месте организации Дуванского, Салаватского, Мечетлинского, Белокатайского и Кигинского районов с адресами, телефонами и режимом работы. Сейчас собраны ${orgs.length} ${word(orgs.length, 'медицинская организация', 'медицинские организации', 'медицинских организаций')}; разделы добавляются.`),
     body: `<h2>Выберите район</h2><div class="cards">${dist.map((d) => `<a class="card" href="/rayony/${d.slug}/"><strong>${esc(d.short)} район</strong><span>Центр: ${esc(d.center)}. Организаций: ${orgsOf(d.slug).length}</span></a>`).join('')}</div>
-<h2>Направления</h2><div class="cards"><a class="card" href="/medicina/"><strong>Медицина</strong><span>${orgs.length} организаций: больницы, поликлиники, ФАПы, стоматологии, лаборатории</span></a><a class="card" href="/uslugi/"><strong>Услуги по заказу</strong><span>Дед Мороз, сантехник, электрик, сиделка: заявка по единому телефону</span></a></div>
-<h2>Заказать услугу</h2><div class="cards"><a class="card" href="/uslugi/ded-moroz/"><strong>Дед Мороз</strong><span>Заказ поздравления на Новый год</span></a><a class="card" href="/uslugi/santehnik/"><strong>Сантехник</strong><span>Протечки, засоры, смесители, трубы</span></a><a class="card" href="/uslugi/elektrik/"><strong>Электрик</strong><span>Розетки, проводка, щитки</span></a><a class="card" href="/uslugi/sidelka/"><strong>Сиделка</strong><span>Уход за пожилым человеком</span></a></div><p class="small">Единый телефон заказа: ${a(`tel:${tel(owner.phone)}`, esc(owner.phone), ' data-goal="call_home"')}. ${a('/uslugi/', 'Все услуги по заказу')}.</p>
+<h2>Направления</h2><div class="cards"><a class="card" href="/medicina/"><strong>Медицина</strong><span>${orgs.length} организаций: больницы, поликлиники, ФАПы, стоматологии, лаборатории</span></a></div>
 <h2>Услуги партнёров</h2><div class="cards">${cardsHtml}</div><p class="small">Проекты автора сайта. ${a('/partnery/', 'Все партнёры')}.</p>
 <h2>Быстрые списки</h2>${ul([a('/medicina/crb/', 'Телефоны центральных районных больниц'), a('/medicina/stomatologiya/', 'Стоматологии северо-востока'), a('/medicina/laboratorii/', 'Где сдать анализы')])}`,
-    crumbs: [], crumb: 'Главная', published: site.published, updated: '2026-12-06', keywords: ['справочник', 'северо-восток Башкортостана', 'телефоны', 'режим работы', 'услуги по заказу'],
+    crumbs: [], crumb: 'Главная', published: site.published, updated: data.updated, keywords: ['справочник', 'северо-восток Башкортостана', 'телефоны', 'режим работы'],
   });
-
-  // ---------- услуги по заказу ----------
-  pages.push(...buildServices({ site, data }));
 
   // ---------- статьи и новости из Markdown (если есть) ----------
   for (const x of articles) pages.push({ url: `/stati/${x.slug}/`, kind: 'article', section: 'Статьи', title: x.title, description: x.description, h1: x.title, answer: esc(x.answer || x.description), body: md(x.body), crumbs: [['Статьи', '/stati/']], crumb: x.title, published: x.date, updated: x.updated || x.date, keywords: (x.keywords || '').split(',').map((s) => s.trim()).filter(Boolean) });

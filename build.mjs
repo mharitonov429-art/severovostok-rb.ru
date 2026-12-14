@@ -18,6 +18,21 @@ const SECTIONS = ['Организации и клиники', 'Списки и �
 const site = readJson('data/site.json');
 const data = readJson('data/organizations.json');
 const partners = readJson('data/partners.json');
+const photos = fs.existsSync(path.join(ROOT, 'data/photos.json')) ? readJson('data/photos.json') : {};
+// Размеры фото читаем из самого файла (JPEG или PNG), чтобы при замене фото ничего не править вручную
+function imageSize(file) {
+  const b = fs.readFileSync(file);
+  if (b.readUInt32BE(0) === 0x89504e47) return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
+  let i = 2;
+  while (i < b.length) {
+    if (b[i] !== 0xff) { i++; continue; }
+    const marker = b[i + 1];
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return { height: b.readUInt16BE(i + 5), width: b.readUInt16BE(i + 7) };
+    i += 2 + b.readUInt16BE(i + 2);
+  }
+  throw new Error('не удалось определить размер картинки ' + file);
+}
+for (const p of Object.values(photos)) Object.assign(p, imageSize(path.join(ROOT, 'static', p.file)));
 const warnings = [];
 
 function loadMd(dir, required) {
@@ -31,7 +46,7 @@ function loadMd(dir, required) {
 }
 
 const pages = buildPages({
-  site, data, partners,
+  site, data, partners, photos,
   articles: loadMd('content/stati', ['title', 'description', 'date', 'category']),
   news: loadMd('content/novosti', ['title', 'description', 'date']),
 });
