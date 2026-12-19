@@ -55,6 +55,12 @@ for (const p of pages) {
   p.published ||= site.published;
   p.updated ||= site.verified;
   p.crumb ||= p.h1;
+  if (p.updated < p.published) p.updated = p.published;
+}
+{
+  // дата обновления главной = самая свежая дата на сайте, чтобы она не была старше даты публикации
+  const home = pages.find((p) => p.url === '/');
+  if (home) home.updated = pages.map((p) => p.updated).sort().pop();
 }
 const newest = (kind) => pages.filter((p) => p.kind === kind).map((p) => p.updated).sort().pop();
 for (const [url, kind] of [['/novosti/', 'news'], ['/stati/', 'article']]) {
@@ -131,7 +137,7 @@ function graph(p) {
 const NAV = [['Районы', '/rayony/'], ['Медицина', '/medicina/'], ['Статьи', '/stati/'], ['Партнёры', '/partnery/'], ['О проекте', '/o-proekte/'], ['Контакты', '/kontakty/']];
 const tickerHtml = () => {
   const items = partners.main.map((p) => `<a href="${p.page}" data-goal="ticker_${p.id}">${esc(p.ticker)}</a>`).join('<span aria-hidden="true"> · </span>');
-  return `<div class="ticker" id="ticker" role="region" aria-label="Услуги партнёров"><div class="wrap"><span class="tk-label">Партнёры</span><div class="tk-view"><div class="tk-track">${items}<span aria-hidden="true"> · </span>${items.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ')}</div></div><button type="button" id="tk-pause" aria-pressed="false">Пауза</button></div></div>`;
+  return `<div class="ticker" id="ticker" role="region" aria-label="Услуги партнёров"><div class="wrap"><span class="tk-label">Партнёры</span><div class="tk-view"><div class="tk-track">${items}</div></div><button type="button" id="tk-pause" aria-pressed="false">Пауза</button></div></div>`;
 };
 function crumbsHtml(p) {
   if (p.url === '/') return '';

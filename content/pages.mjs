@@ -36,6 +36,15 @@ export default function buildPages({ site, data, partners, articles, news, photo
   const dist = Object.values(D);
   const pages = [];
   const owner = site.owner;
+  const VILLAGE = { salavatskiy: 'maloyaz', duvanskiy: 'mesyagutovo', mechetlinskiy: 'bolsheustikinskoe', belokatayskiy: 'novobelokatay', kiginskiy: 'verhnie-kigi' };
+  const artBySlug = Object.fromEntries(articles.map((x) => [x.slug, x]));
+  const artLink = (slug) => (artBySlug[slug] ? a(`/stati/${slug}/`, esc(artBySlug[slug].title)) : null);
+  const placeOf = (addr = '') => { const m = addr.match(/(?:^|[\s,])(?:с|д|п|г)\.\s*([А-ЯЁ][а-яё-]+(?:\s[А-ЯЁ][а-яё-]+)?)/); return m ? m[1] : null; };
+  const mainArts = (() => {
+    const slugs = ['meditsina-mesyagutovo-kuda-obratitsya', 'meditsina-maloyaz-kuda-obratitsya', 'meditsina-bolsheustikinskoe-kuda-obratitsya', 'meditsina-novobelokatay-kuda-obratitsya', 'meditsina-verhnie-kigi-kuda-obratitsya', 'do-skolki-rabotaet-poliklinika-severo-vostok', 'crb-pyati-rayonov-chem-otlichayutsya', 'kakie-vrachi-prinimayut-poliklinika-mesyagutovo', 'stomatologii-severo-vostoka-oms', 'fapy-severo-vostoka-rb'];
+    const items = slugs.map(artLink).filter(Boolean);
+    return items.length ? `<h2>Главные материалы</h2>${ul(items)}<p>${a('/stati/', 'Все статьи справочника')}</p>` : '';
+  })();
 
   const orgUrl = (o) => `/medicina/${o.district}/${o.slug}/`;
   const h1Of = (o) => `${o.short}, ${D[o.district].short} район`;
@@ -68,15 +77,32 @@ export default function buildPages({ site, data, partners, articles, news, photo
 ${p.specialtiesOn === key ? `<h3>Какие специалисты указаны на стенде</h3><p>По состоянию на ${fmtDate(p.date)}:</p>${ul(p.specialties.map((x) => esc(x)))}<p class="small">Список составлен по фото стенда; дни и часы приёма конкретных врачей смотрите на самом стенде или уточняйте в регистратуре.</p>` : ''}`).join('\n');
     const photoDate = shots.map((p) => p.date).sort().pop();
     const same = orgs.filter((x) => x.district === o.district && x.type === o.type && x !== o).slice(0, 6);
+    const place = placeOf(o.address);
+    const near = place ? orgs.filter((x) => x.district === o.district && x !== o && !same.includes(x) && placeOf(x.address) === place).slice(0, 6) : [];
+    const v = VILLAGE[o.district];
+    const relSlugs = [`meditsina-${v}-kuda-obratitsya`];
+    if (o.type === 'laboratoriya') relSlugs.push(`gde-sdat-analizy-${v}`);
+    if (o.type === 'stomatologiya') relSlugs.push(`stomatologiya-${v}`, 'stomatologii-severo-vostoka-oms');
+    if (o.type === 'centr') relSlugs.push('chastnye-medicinskie-centry-uzi-mskt-nevrolog', 'uzi-severo-vostok-gde-sdelat', 'ekg-holter-eeg-severo-vostok');
+    if (o.type === 'bolnica' || o.type === 'poliklinika') relSlugs.push('do-skolki-rabotaet-poliklinika-severo-vostok', 'detskie-polikliniki-severo-vostoka-rb', 'crb-pyati-rayonov-chem-otlichayutsya');
+    if (o.type === 'ambulatoriya') relSlugs.push('vrachebnye-ambulatorii-severo-vostoka-rb', 'fapy-severo-vostoka-rb');
+    if (o.type === 'fap') relSlugs.push('fapy-severo-vostoka-rb', 'vrachebnye-ambulatorii-severo-vostoka-rb');
+    if (o.type === 'sanatorij') relSlugs.push('nevrolog-severo-vostok-gde-prinimaet');
+    if (o.slug === 'vzroslaya-poliklinika') relSlugs.push('kakie-vrachi-prinimayut-poliklinika-mesyagutovo');
+    const relLinks = [...new Set(relSlugs)].map(artLink).filter(Boolean).slice(0, 5);
+    const relHtml = relLinks.length ? `<h2>Читайте также</h2>${ul(relLinks)}` : '';
+    const nearHtml = near.length ? `<h2>Ещё в населённом пункте: ${esc(place)}</h2>${ul(near.map((x) => `${a(orgUrl(x), esc(x.short))} (${esc(TYPE_LABEL[x.type][1].toLowerCase())})`))}` : '';
     const care = CARE_TYPES.includes(o.type)
       ? `<aside class="callcard"><h2>Справка для семьи</h2><p>Если нужен постоянный уход за пожилым родственником, посмотрите ${a('/pansionaty/', 'справочник по выбору пансионата')}.</p><p class="small">Проект автора сайта, подробности на странице «Партнёры».</p></aside>`
       : '';
     const body = `<dl class="passport">${dl.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
 ${o.note ? `<h2>Что известно об организации</h2><p>${esc(o.note)}.</p>` : ''}
 ${shotHtml}
-<p class="status warn">Телефоны и график могут измениться, в праздники режим отличается: уточняйте по телефону. Сайт неофициальный и не даёт медицинских советов. В экстренных случаях звоните 112.</p>
+<p class="status warn">Телефоны и график могут измениться: уточняйте по телефону. Сайт неофициальный и не даёт медицинских советов. В экстренных случаях звоните 112.</p>
 ${care}
 ${same.length ? `<h2>Другие организации этого типа в районе</h2>${ul(same.map((x) => a(orgUrl(x), esc(x.short))))}` : ''}
+${nearHtml}
+${relHtml}
 <p>${a(`/medicina/${o.district}/`, `Вся медицина: ${esc(d.short)} район`)} · ${a('/medicina/', 'Медицина северо-востока')}</p>`;
     const org = { '@type': SCHEMA_TYPE[o.type] || 'MedicalOrganization', name: o.short, ...(o.address ? { address: o.address } : {}), ...(ph[0] ? { telephone: ph[0].replace(/[\s()-]/g, '') } : {}), ...(o.email ? { email: o.email } : {}), ...(o.site ? { url: o.site } : {}) };
     pages.push({
@@ -91,6 +117,8 @@ ${same.length ? `<h2>Другие организации этого типа в 
   // ---------- страницы районов и списки медицины по районам ----------
   const rayonyLinks = dist.map((d) => a(`/rayony/${d.slug}/`, `${esc(d.short)} район`));
   for (const d of dist) {
+    const dArts = articles.filter((x) => x.slug.includes(VILLAGE[d.slug]));
+    const dArtHtml = dArts.length ? `<h2>Статьи о медицине: ${esc(d.short)} район</h2>${ul(dArts.map((x) => a(`/stati/${x.slug}/`, esc(x.title))))}` : '';
     const list = orgsOf(d.slug);
     const crb = list.find((o) => o.type === 'bolnica');
     const groups = TYPE_ORDER.map((t) => [t, list.filter((o) => o.type === t)]).filter(([, g]) => g.length);
@@ -109,6 +137,7 @@ ${crb ? `<h2>Центральная районная больница</h2><p>${a
 <h2>Состав медицинских организаций</h2>
 ${ul(groups.map(([t, g]) => `${esc(TYPE_LABEL[t][0])}: ${g.length}`))}
 <p>${a(`/medicina/${d.slug}/`, `Открыть список: медицина, ${esc(d.short)} район`)}</p>
+${dArtHtml}
 <h2>Услуги партнёров рядом</h2>
 ${ul([
   `${a('/veterinariya/', 'Ветеринария и зоомагазины')}: справочник «Зоо-Месягутово»`,
@@ -127,6 +156,7 @@ ${ul(rayonyLinks.filter((_, i) => dist[i].slug !== d.slug))}`,
       h1: `Медицина, ${d.short} район`,
       answer: esc(`В ${d.short} районе в справочнике ${list.length} ${word(list.length, 'медицинская организация', 'медицинские организации', 'медицинских организаций')}. ${crb ? `Основная: ${crb.short}${crb.phone ? `, ${phones(crb.phone)[0] ? crb.phone : ''}` : ''}.` : ''}`),
       body: groups.map(([t, g]) => `<h2>${esc(TYPE_LABEL[t][0])}</h2><div class="scroll"><table class="sched wide"><thead><tr><th>Название</th><th>Телефон</th><th>График</th></tr></thead><tbody>${g.map((o) => `<tr><td>${a(orgUrl(o), esc(o.short))}</td><td>${o.phone ? phoneHtml(o.phone) : 'не указан'}</td><td>${o.schedule ? esc(o.schedule) : 'уточняйте'}</td></tr>`).join('')}</tbody></table></div>`).join('\n')
+        + `\n${dArtHtml}`
         + `\n<p class="status warn">Данные собраны вручную из открытых источников на ${fmtDate(upd)}. Уточняйте телефон и режим работы перед визитом.</p>\n<p>${a(`/rayony/${d.slug}/`, `${esc(d.short)} район: все разделы`)}</p>`,
       crumbs: [['Медицина', '/medicina/']], crumb: `${d.short} район`, published: site.published, updated: upd,
       keywords: [d.short, d.center, 'больница', 'поликлиника', 'стоматология', 'лаборатория'], ticker: false,
@@ -150,6 +180,7 @@ ${ul(rayonyLinks.filter((_, i) => dist[i].slug !== d.slug))}`,
   `${a('/medicina/stomatologiya/', 'Стоматологии северо-востока')}: ${stoms.length} адресов`,
   `${a('/medicina/laboratorii/', 'Лаборатории и пункты сдачи анализов')}: ${labs.length} адресов`,
 ])}
+${mainArts}
 <h2>Экстренные ситуации</h2><p>Единый номер экстренных служб: 112. Справочник не заменяет консультацию врача.</p>
 <aside class="callcard"><h2>Справка для семьи</h2><p>Нужен уход за пожилым человеком? ${a('/pansionaty/', 'Справочник по выбору пансионата')} поможет сравнить варианты.</p></aside>`,
     crumbs: [], crumb: 'Медицина', published: site.published, updated: data.updated,
@@ -318,7 +349,8 @@ ${ul(partners.others.map((p) => `<span class="nolink">${esc(p.domain)}</span>: $
     body: `<h2>Выберите район</h2><div class="cards">${dist.map((d) => `<a class="card" href="/rayony/${d.slug}/"><strong>${esc(d.short)} район</strong><span>Центр: ${esc(d.center)}. Организаций: ${orgsOf(d.slug).length}</span></a>`).join('')}</div>
 <h2>Направления</h2><div class="cards"><a class="card" href="/medicina/"><strong>Медицина</strong><span>${orgs.length} организаций: больницы, поликлиники, ФАПы, стоматологии, лаборатории</span></a></div>
 <h2>Услуги партнёров</h2><div class="cards">${cardsHtml}</div><p class="small">Проекты автора сайта. ${a('/partnery/', 'Все партнёры')}.</p>
-<h2>Быстрые списки</h2>${ul([a('/medicina/crb/', 'Телефоны центральных районных больниц'), a('/medicina/stomatologiya/', 'Стоматологии северо-востока'), a('/medicina/laboratorii/', 'Где сдать анализы')])}`,
+<h2>Быстрые списки</h2>${ul([a('/medicina/crb/', 'Телефоны центральных районных больниц'), a('/medicina/stomatologiya/', 'Стоматологии северо-востока'), a('/medicina/laboratorii/', 'Где сдать анализы')])}
+${mainArts}`,
     crumbs: [], crumb: 'Главная', published: site.published, updated: data.updated, keywords: ['справочник', 'северо-восток Башкортостана', 'телефоны', 'режим работы'],
   });
 
