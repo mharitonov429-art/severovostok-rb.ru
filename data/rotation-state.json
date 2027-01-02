@@ -1,15 +1,5 @@
 {
   "Организации и клиники": [
-    "/medicina/belokatayskiy/karlyhanovskaya-vrachebnaya-ambulatoriya/",
-    "/medicina/belokatayskiy/urgalinskaya-vrachebnaya-ambulatoriya/",
-    "/medicina/belokatayskiy/feldshersko-akusherskie-punkty-belokatayskaya-crb/",
-    "/medicina/belokatayskiy/gosudarstvennaya-stomatologiya-v-sostave-crb/",
-    "/medicina/belokatayskiy/chastnaya-stomatologiya-ooo-altynka-dent/",
-    "/medicina/belokatayskiy/chastnaya-stomatologiya-ooo-ulybka/",
-    "/medicina/belokatayskiy/medicinskiy-centr-s-novobelokatay/",
-    "/medicina/belokatayskiy/kliniko-diagnosticheskaya-laboratoriya-belokatayskoy-crb/",
-    "/medicina/kiginskiy/kiginskaya-centralnaya-rayonnaya-bolnica/",
-    "/medicina/kiginskiy/vzroslaya-poliklinika-kiginskaya-crb/",
     "/medicina/kiginskiy/detskaya-poliklinika-kiginskaya-crb/",
     "/medicina/kiginskiy/nizhnekiginskaya-vrachebnaya-ambulatoriya/",
     "/medicina/kiginskiy/leuzinskaya-vrachebnaya-ambulatoriya/",
@@ -59,7 +49,17 @@
     "/medicina/mechetlinskiy/kliniko-diagnosticheskaya-laboratoriya-bolsheustikinskoy-crb/",
     "/medicina/belokatayskiy/belokatayskaya-centralnaya-rayonnaya-bolnica/",
     "/medicina/belokatayskiy/poliklinika-belokatayskoy-crb/",
-    "/medicina/belokatayskiy/belyankovskaya-vrachebnaya-ambulatoriya/"
+    "/medicina/belokatayskiy/belyankovskaya-vrachebnaya-ambulatoriya/",
+    "/medicina/belokatayskiy/karlyhanovskaya-vrachebnaya-ambulatoriya/",
+    "/medicina/belokatayskiy/urgalinskaya-vrachebnaya-ambulatoriya/",
+    "/medicina/belokatayskiy/feldshersko-akusherskie-punkty-belokatayskaya-crb/",
+    "/medicina/belokatayskiy/gosudarstvennaya-stomatologiya-v-sostave-crb/",
+    "/medicina/belokatayskiy/chastnaya-stomatologiya-ooo-altynka-dent/",
+    "/medicina/belokatayskiy/chastnaya-stomatologiya-ooo-ulybka/",
+    "/medicina/belokatayskiy/medicinskiy-centr-s-novobelokatay/",
+    "/medicina/belokatayskiy/kliniko-diagnosticheskaya-laboratoriya-belokatayskoy-crb/",
+    "/medicina/kiginskiy/kiginskaya-centralnaya-rayonnaya-bolnica/",
+    "/medicina/kiginskiy/vzroslaya-poliklinika-kiginskaya-crb/"
   ],
   "Списки и сравнения": [
     "/medicina/salavatskiy/",
@@ -84,16 +84,6 @@
     "/partnery/"
   ],
   "Статьи": [
-    "/stati/gde-sdat-analizy-verhnie-kigi/",
-    "/stati/stomatologiya-bolsheustikinskoe/",
-    "/stati/stomatologiya-maloyaz/",
-    "/stati/stomatologiya-novobelokatay/",
-    "/stati/crb-pyati-rayonov-chem-otlichayutsya/",
-    "/stati/detskie-polikliniki-severo-vostoka-rb/",
-    "/stati/do-skolki-rabotaet-poliklinika-severo-vostok/",
-    "/stati/ekg-holter-eeg-severo-vostok/",
-    "/stati/kakie-vrachi-prinimayut-poliklinika-mesyagutovo/",
-    "/stati/meditsina-bolsheustikinskoe-kuda-obratitsya/",
     "/stati/meditsina-maloyaz-kuda-obratitsya/",
     "/stati/meditsina-mesyagutovo-kuda-obratitsya/",
     "/stati/meditsina-novobelokatay-kuda-obratitsya/",
@@ -112,6 +102,16 @@
     "/stati/stomatologiya-mesyagutovo/",
     "/stati/gde-sdat-analizy-bolsheustikinskoe/",
     "/stati/gde-sdat-analizy-maloyaz/",
-    "/stati/gde-sdat-analizy-novobelokatay/"
+    "/stati/gde-sdat-analizy-novobelokatay/",
+    "/stati/gde-sdat-analizy-verhnie-kigi/",
+    "/stati/stomatologiya-bolsheustikinskoe/",
+    "/stati/stomatologiya-maloyaz/",
+    "/stati/stomatologiya-novobelokatay/",
+    "/stati/crb-pyati-rayonov-chem-otlichayutsya/",
+    "/stati/detskie-polikliniki-severo-vostoka-rb/",
+    "/stati/do-skolki-rabotaet-poliklinika-severo-vostok/",
+    "/stati/ekg-holter-eeg-severo-vostok/",
+    "/stati/kakie-vrachi-prinimayut-poliklinika-mesyagutovo/",
+    "/stati/meditsina-bolsheustikinskoe-kuda-obratitsya/"
   ]
 }
